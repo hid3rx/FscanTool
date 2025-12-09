@@ -54,6 +54,14 @@ def fscan(address, logdir):
             stderr = "\n".join(lines[7:])
         else:
             stderr = ""
+    except FileNotFoundError:
+        stderr = f"[x] The fscan executable file does not exist."
+    except subprocess.CalledProcessError as e:
+        stderr = f"[x] The fscan process crashed: {e.stderr}"
+    except Exception as e:
+        stderr = f"[x] An unknown error occurred: {e}\n"
+        stderr += traceback.format_exc()
+    finally:
         # 输出到屏幕和文件
         now = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
         with locks["log"]:
@@ -65,14 +73,6 @@ def fscan(address, logdir):
             # 记录该目标已完成扫描
             with open(f'{logdir}/{configs["finished"]}', "a", encoding="utf-8") as fout:
                 fout.write(address + "\n")
-
-    except FileNotFoundError:
-        print(f"[x] The fscan executable file does not exist.")
-    except subprocess.CalledProcessError as e:
-        print(f"[x] The fscan process crashed: {e.stderr}")
-    except Exception as e:
-        print(f"[x] An unknown error occurred: {e}")
-        print(traceback.format_exc())
 
 #
 # =================== [ 启动多线程扫描 ] ===================
